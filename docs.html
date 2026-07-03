@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Found Items App — Documentation</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<style>
+  :root {
+    --primary:   #0077B6;
+    --primary-d: #005F92;
+    --accent:    #00B4D8;
+    --ok:        #2E7D32;
+    --warn:      #E65100;
+    --danger:    #C62828;
+    --bg:        #F4F7FA;
+    --bg2:       #EAF0F7;
+    --white:     #FFFFFF;
+    --border:    #D1DCE8;
+    --text:      #1A2B3C;
+    --muted:     #5A7080;
+    --sidebar-w: 270px;
+    --top-h:     60px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; height: var(--top-h);
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff; display: flex; align-items: center; padding: 0 2rem; gap: 14px;
+    z-index: 1000; box-shadow: 0 2px 12px rgba(0,119,182,.3);
+  }
+  .topbar i { font-size: 1.5rem; }
+  .topbar h1 { font-size: 1.2rem; font-weight: 700; }
+  .topbar .badge { margin-left: auto; background: rgba(255,255,255,.2); padding: 4px 12px; border-radius: 20px; font-size: .78rem; font-weight: 600; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    position: fixed; top: var(--top-h); left: 0; bottom: 0; width: var(--sidebar-w);
+    background: var(--white); border-right: 1px solid var(--border);
+    overflow-y: auto; padding: 1.2rem 0;
+  }
+  .sidebar-section { padding: .4rem 1.2rem .1rem; font-size: .68rem; font-weight: 700;
+    letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-top: .8rem; }
+  .sidebar a {
+    display: flex; align-items: center; gap: 10px; padding: 8px 1.2rem;
+    text-decoration: none; color: var(--text); font-size: .88rem; border-left: 3px solid transparent;
+    transition: all .18s;
+  }
+  .sidebar a i { width: 16px; text-align: center; color: var(--muted); font-size: .85rem; }
+  .sidebar a:hover, .sidebar a.active { background: var(--bg2); color: var(--primary); border-left-color: var(--primary); }
+  .sidebar a:hover i, .sidebar a.active i { color: var(--primary); }
+
+  /* ── MAIN CONTENT ── */
+  .main { margin-left: var(--sidebar-w); margin-top: var(--top-h); padding: 2.5rem 2.8rem; max-width: 960px; }
+
+  /* ── SECTIONS ── */
+  .section { margin-bottom: 3.5rem; }
+  .section-header {
+    display: flex; align-items: center; gap: 14px;
+    padding-bottom: 1rem; border-bottom: 2px solid var(--border); margin-bottom: 1.8rem;
+  }
+  .section-icon {
+    width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center;
+    justify-content: center; font-size: 1.2rem; color: #fff; flex-shrink: 0;
+  }
+  .icon-setup   { background: linear-gradient(135deg,#0077B6,#00B4D8); }
+  .icon-test    { background: linear-gradient(135deg,#2E7D32,#43A047); }
+  .icon-user    { background: linear-gradient(135deg,#5B21B6,#7C3AED); }
+  .icon-admin   { background: linear-gradient(135deg,#C62828,#E53935); }
+  .icon-trouble { background: linear-gradient(135deg,#E65100,#FB8C00); }
+  .section-header h2 { font-size: 1.5rem; font-weight: 700; }
+  .section-header p  { font-size: .88rem; color: var(--muted); margin-top: 2px; }
+
+  h3 { font-size: 1.08rem; font-weight: 700; color: var(--primary-d); margin: 1.6rem 0 .8rem; }
+  h4 { font-size: .95rem; font-weight: 700; color: var(--text); margin: 1.2rem 0 .5rem; }
+  p  { line-height: 1.7; color: #2C3E50; margin-bottom: .7rem; font-size: .92rem; }
+  ul, ol { padding-left: 1.4rem; margin-bottom: .9rem; }
+  li { margin-bottom: .35rem; line-height: 1.6; font-size: .92rem; }
+
+  /* ── STEPS ── */
+  .steps { counter-reset: step; display: flex; flex-direction: column; gap: .8rem; margin: 1rem 0; }
+  .step  { display: flex; gap: 1rem; align-items: flex-start; background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.2rem; }
+  .step-num {
+    counter-increment: step;
+    width: 30px; height: 30px; border-radius: 50%; background: var(--primary);
+    color: #fff; font-weight: 700; font-size: .85rem; display: flex; align-items: center;
+    justify-content: center; flex-shrink: 0;
+  }
+  .step-num::before { content: counter(step); }
+  .step-body { flex: 1; }
+  .step-body strong { display: block; font-size: .93rem; margin-bottom: .3rem; }
+  .step-body p, .step-body code { font-size: .88rem; }
+
+  /* ── CODE ── */
+  code { background: #1E2D3D; color: #A8D8EA; padding: 2px 7px; border-radius: 5px; font-family: 'Consolas','Courier New',monospace; font-size: .84em; }
+  pre  { background: #1E2D3D; color: #CDD6F4; padding: 1.2rem 1.4rem; border-radius: 10px; overflow-x: auto; font-family: 'Consolas','Courier New',monospace; font-size: .85rem; line-height: 1.6; margin: .8rem 0 1rem; }
+  pre .c { color: #6A9955; }
+  pre .k { color: #569CD6; }
+  pre .s { color: #CE9178; }
+  pre .n { color: #DCDCAA; }
+
+  /* ── TABLES ── */
+  .tbl-wrap { overflow-x: auto; margin: .8rem 0 1.2rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  thead th { background: var(--primary); color: #fff; padding: 10px 14px; text-align: left; font-weight: 600; }
+  tbody tr:nth-child(odd) { background: var(--bg); }
+  tbody tr:hover { background: var(--bg2); }
+  td { padding: 9px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  td code { font-size: .82em; }
+
+  /* ── ALERTS / CALLOUTS ── */
+  .alert { display: flex; gap: 12px; padding: 1rem 1.2rem; border-radius: 10px; margin: .8rem 0 1.2rem; font-size: .89rem; line-height: 1.6; }
+  .alert i { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+  .alert-info    { background: #E3F2FD; border-left: 4px solid var(--primary); color: #0D3B5E; }
+  .alert-info i  { color: var(--primary); }
+  .alert-ok      { background: #E8F5E9; border-left: 4px solid var(--ok); color: #1B4E22; }
+  .alert-ok i    { color: var(--ok); }
+  .alert-warn    { background: #FFF3E0; border-left: 4px solid var(--warn); color: #6D2E00; }
+  .alert-warn i  { color: var(--warn); }
+  .alert-danger  { background: #FFEBEE; border-left: 4px solid var(--danger); color: #7B0000; }
+  .alert-danger i { color: var(--danger); }
+
+  /* ── CARDS GRID ── */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 1rem; margin: 1rem 0 1.5rem; }
+  .info-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; }
+  .info-card .ic-icon { font-size: 1.5rem; margin-bottom: .6rem; }
+  .info-card h4 { margin: 0 0 .4rem; font-size: .95rem; }
+  .info-card p  { margin: 0; font-size: .83rem; color: var(--muted); }
+
+  /* ── BADGE / PILL ── */
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: .75rem; font-weight: 700; }
+  .pill-ok     { background: #E8F5E9; color: var(--ok); }
+  .pill-warn   { background: #FFF3E0; color: var(--warn); }
+  .pill-danger { background: #FFEBEE; color: var(--danger); }
+  .pill-info   { background: #E3F2FD; color: var(--primary); }
+
+  /* ── FLOW DIAGRAM ── */
+  .flow { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
+  .flow-box { background: var(--white); border: 1.5px solid var(--border); border-radius: 8px; padding: 6px 14px; font-size: .82rem; font-weight: 600; color: var(--text); }
+  .flow-arrow { color: var(--muted); font-size: 1rem; }
+  .flow-box.ok { border-color: var(--ok); color: var(--ok); background: #E8F5E9; }
+  .flow-box.warn { border-color: var(--warn); color: var(--warn); background: #FFF3E0; }
+
+  /* ── URL BAR ── */
+  .url-bar { display: flex; align-items: center; background: #1E2D3D; border-radius: 8px; overflow: hidden; margin: .5rem 0 1rem; font-size: .88rem; }
+  .url-method { background: var(--primary); color: #fff; padding: 8px 14px; font-weight: 700; font-size: .78rem; flex-shrink: 0; }
+  .url-path { padding: 8px 14px; color: #A8D8EA; font-family: monospace; }
+
+  /* ── DIVIDER ── */
+  hr.section-divider { border: none; border-top: 2px dashed var(--border); margin: 2rem 0; }
+
+  /* ── SCROLL SPY ── */
+  :target { scroll-margin-top: calc(var(--top-h) + 1.5rem); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; padding: 1.5rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <i class="fas fa-search-location"></i>
+  <h1>Found Items App — Documentation</h1>
+  <span class="badge"><i class="fas fa-code-branch"></i> PHP 8.2 · MariaDB 10.4</span>
+</div>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-section">Overview</div>
+  <a href="#overview"><i class="fas fa-info-circle"></i> About This App</a>
+  <a href="#stack"><i class="fas fa-layer-group"></i> Tech Stack</a>
+
+  <div class="sidebar-section">Setup</div>
+  <a href="#prerequisites"><i class="fas fa-check-square"></i> Prerequisites</a>
+  <a href="#installation"><i class="fas fa-download"></i> Installation</a>
+  <a href="#database"><i class="fas fa-database"></i> Database Setup</a>
+  <a href="#config"><i class="fas fa-cog"></i> Configuration</a>
+  <a href="#urls"><i class="fas fa-globe"></i> App URLs</a>
+
+  <div class="sidebar-section">Test Accounts</div>
+  <a href="#credentials"><i class="fas fa-key"></i> Login Credentials</a>
+
+  <div class="sidebar-section">Testing Guide</div>
+  <a href="#test-user"><i class="fas fa-user-check"></i> User Features</a>
+  <a href="#test-admin"><i class="fas fa-shield-alt"></i> Admin Features</a>
+  <a href="#test-edge"><i class="fas fa-exclamation-triangle"></i> Edge Cases</a>
+
+  <div class="sidebar-section">User Guide</div>
+  <a href="#guide-register"><i class="fas fa-user-plus"></i> Register &amp; Login</a>
+  <a href="#guide-add"><i class="fas fa-plus-circle"></i> Add Found Item</a>
+  <a href="#guide-browse"><i class="fas fa-search"></i> Browse Items</a>
+  <a href="#guide-myitems"><i class="fas fa-box"></i> My Items</a>
+  <a href="#guide-notifications"><i class="fas fa-bell"></i> Notifications</a>
+  <a href="#guide-otp"><i class="fas fa-key"></i> Forgot Password (OTP)</a>
+  <a href="#guide-item-details"><i class="fas fa-expand-alt"></i> Item Details</a>
+
+  <div class="sidebar-section">Admin Guide</div>
+  <a href="#admin-login"><i class="fas fa-sign-in-alt"></i> Admin Login</a>
+  <a href="#admin-forgot"><i class="fas fa-key"></i> Forgot Password</a>
+  <a href="#admin-items"><i class="fas fa-boxes"></i> Manage Items</a>
+  <a href="#admin-requests"><i class="fas fa-tasks"></i> Edit &amp; Delete Requests</a>
+  <a href="#admin-users"><i class="fas fa-users"></i> Manage Users</a>
+  <a href="#admin-logs"><i class="fas fa-history"></i> Activity Log</a>
+
+  <div class="sidebar-section">Troubleshooting</div>
+  <a href="#trouble"><i class="fas fa-wrench"></i> Common Issues</a>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- ═══════════ OVERVIEW ═══════════ -->
+  <section class="section" id="overview">
+    <div class="section-header">
+      <div class="section-icon icon-setup"><i class="fas fa-search-location"></i></div>
+      <div>
+        <h2>About This App</h2>
+        <p>Community lost &amp; found platform with admin moderation</p>
+      </div>
+    </div>
+    <p>
+      <strong>Found Items App</strong> is a PHP/MySQL web application where community members can report
+      found items and help reunite them with their owners. All item listings go through admin approval
+      before going public. Users can submit edit and delete requests, which also require admin approval.
+    </p>
+    <div class="card-grid">
+      <div class="info-card">
+        <div class="ic-icon" style="color:#0077B6"><i class="fas fa-user-friends"></i></div>
+        <h4>Public Users</h4>
+        <p>Register, report found items, browse listings, and contact finders.</p>
+      </div>
+      <div class="info-card">
+        <div class="ic-icon" style="color:#C62828"><i class="fas fa-shield-alt"></i></div>
+        <h4>Admin Panel</h4>
+        <p>Approve/reject items, handle edit &amp; delete requests, manage users.</p>
+      </div>
+      <div class="info-card">
+        <div class="ic-icon" style="color:#2E7D32"><i class="fas fa-bell"></i></div>
+        <h4>Notifications</h4>
+        <p>Users and admins get in-app alerts for every status change.</p>
+      </div>
+      <div class="info-card">
+        <div class="ic-icon" style="color:#E65100"><i class="fas fa-map-marker-alt"></i></div>
+        <h4>Map Integration</h4>
+        <p>Leaflet + OpenStreetMap lets finders pin exact item locations.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TECH STACK -->
+  <section class="section" id="stack">
+    <h3><i class="fas fa-layer-group"></i> Tech Stack</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Layer</th><th>Technology</th><th>Version</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td>Server</td><td>Apache (XAMPP)</td><td>2.4.x</td><td>Web server, serves PHP files</td></tr>
+          <tr><td>Backend</td><td>PHP</td><td>8.2.4</td><td>Application logic, sessions, file uploads</td></tr>
+          <tr><td>Database</td><td>MariaDB</td><td>10.4.28</td><td>Stores users, items, notifications, audit log</td></tr>
+          <tr><td>Maps</td><td>Leaflet + OpenStreetMap</td><td>1.9.4</td><td>Interactive item location picker &amp; viewer</td></tr>
+          <tr><td>Icons</td><td>Font Awesome</td><td>6.0.0</td><td>UI icons throughout</td></tr>
+          <tr><td>Fonts</td><td>Google Fonts (Inter)</td><td>—</td><td>Typography</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════ SETUP ═══════════ -->
+  <section class="section" id="prerequisites">
+    <div class="section-header">
+      <div class="section-icon icon-setup"><i class="fas fa-tools"></i></div>
+      <div><h2>Setup Guide</h2><p>Get the project running on your local machine</p></div>
+    </div>
+
+    <h3 id="prerequisites">Prerequisites</h3>
+    <div class="alert alert-info">
+      <i class="fas fa-info-circle"></i>
+      <div>This app requires <strong>XAMPP for Windows</strong> (Apache + PHP 8.x + MariaDB).
+      All steps below are written for <strong>Windows 10 / 11</strong>. The default XAMPP install path is <code>C:\xampp\</code>.</div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Requirement</th><th>Minimum</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>XAMPP</td><td>8.2+</td><td>Bundles Apache, PHP, MariaDB. Download from apachefriends.org</td></tr>
+          <tr><td>PHP</td><td>8.0</td><td>Needs <code>mysqli</code>, <code>mbstring</code>, <code>fileinfo</code> extensions (included in XAMPP)</td></tr>
+          <tr><td>MariaDB / MySQL</td><td>10.4+</td><td>Included in XAMPP</td></tr>
+          <tr><td>Browser</td><td>Any modern</td><td>Chrome, Firefox, Edge, Safari — for Leaflet maps</td></tr>
+          <tr><td>Internet</td><td>For map tiles</td><td>Leaflet &amp; OpenStreetMap require internet for map tile loading</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- INSTALLATION -->
+  <section class="section" id="installation">
+    <h3><i class="fas fa-download"></i> Installation</h3>
+    <div class="alert alert-warn">
+      <i class="fas fa-exclamation-triangle"></i>
+      <div><strong>Run XAMPP as Administrator.</strong> Right-click the XAMPP shortcut → <em>Run as administrator</em>. Without this, Apache may fail to bind to port 80 on Windows 10/11.</div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num"></div>
+        <div class="step-body">
+          <strong>Start XAMPP Services</strong>
+          <p>Open the <strong>XAMPP Control Panel</strong> (run as Administrator). Click <strong>Start</strong> next to both <strong>Apache</strong> and <strong>MySQL</strong>. Both rows should turn green. If Apache shows red, see the Port Conflict entry in <a href="#trouble">Troubleshooting</a>.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num"></div>
+        <div class="step-body">
+          <strong>Copy Project to htdocs</strong>
+          <p>Open <strong>File Explorer</strong> and copy the <code>found-items-app</code> folder into XAMPP's web root:</p>
+          <pre>C:\xampp\htdocs\found-items-app\</pre>
+          <p>Or using <strong>Command Prompt</strong> (run as Administrator):</p>
+          <pre>xcopy "C:\path\to\found-items-app" "C:\xampp\htdocs\found-items-app" /E /I /H</pre>
+          <p>The folder must be named exactly <code>found-items-app</code> — no spaces, no capital letters.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num"></div>
+        <div class="step-body">
+          <strong>Set Folder Permissions (uploads &amp; logs)</strong>
+          <p>Apache needs write access to two folders. In <strong>File Explorer</strong>:</p>
+          <ol>
+            <li>Right-click <code>C:\xampp\htdocs\found-items-app\uploads</code> → <strong>Properties</strong></li>
+            <li>Go to the <strong>Security</strong> tab → click <strong>Edit</strong></li>
+            <li>Select <strong>Users</strong> (or <strong>Everyone</strong>) → tick <strong>Write</strong> under Allow → click OK</li>
+            <li>Repeat for the <code>logs</code> folder</li>
+          </ol>
+          <p>Or via <strong>Command Prompt</strong> (run as Administrator):</p>
+          <pre>icacls "C:\xampp\htdocs\found-items-app\uploads" /grant Everyone:F /T
+icacls "C:\xampp\htdocs\found-items-app\logs"   /grant Everyone:F /T</pre>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num"></div>
+        <div class="step-body">
+          <strong>Create the Database in phpMyAdmin</strong>
+          <p>Open your browser and go to <code>http://localhost/phpmyadmin</code>. Then:</p>
+          <ol>
+            <li>Click <strong>New</strong> in the left sidebar</li>
+            <li>Database name: <code>found_items_db</code> &nbsp;|&nbsp; Collation: <code>utf8mb4_unicode_ci</code></li>
+            <li>Click <strong>Create</strong></li>
+          </ol>
+          <p>Or use <strong>Command Prompt</strong>:</p>
+          <pre>C:\xampp\mysql\bin\mysql.exe -u root -e "CREATE DATABASE found_items_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"</pre>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num"></div>
+        <div class="step-body">
+          <strong>Import the Schema (items.sql)</strong>
+          <p>In <strong>phpMyAdmin</strong>:</p>
+          <ol>
+            <li>Click <code>found_items_db</code> in the left sidebar</li>
+            <li>Click the <strong>Import</strong> tab at the top</li>
+            <li>Click <strong>Choose File</strong> → select <code>C:\xampp\htdocs\found-items-app\items.sql</code></li>
+            <li>Click <strong>Go</strong> at the bottom</li>
+          </ol>
+          <p>Or via <strong>Command Prompt</strong>:</p>
+          <pre>C:\xampp\mysql\bin\mysql.exe -u root found_items_db ^
+  --init-command="SET FOREIGN_KEY_CHECKS=0;" ^
+  &lt; "C:\xampp\htdocs\found-items-app\items.sql"</pre>
+          <p>You should see 9 tables created: <code>users</code>, <code>admin</code>, <code>items</code>, <code>notifications</code>, <code>activity_log</code>, <code>item_edit_requests</code>, <code>item_delete_requests</code>, <code>password_resets</code>, <code>otp_verifications</code>.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num"></div>
+        <div class="step-body">
+          <strong>Admin &amp; Test Users are seeded automatically</strong>
+          <p>items.sql now includes complete seeds: default admin (username: <code>admin</code>, password: <code>Admin@1234</code>) + sample users. Just import items.sql and you're ready. Change the admin password after first login.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num"></div>
+        <div class="step-body">
+          <strong>Open the App</strong>
+          <p>Visit <code>http://localhost/found-items-app/</code> in your browser. The homepage should load. If you see a blank page or an error, check the <a href="#trouble">Troubleshooting</a> section.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DATABASE -->
+  <section class="section" id="database">
+    <h3><i class="fas fa-database"></i> Database Schema</h3>
+    <p>The database <code>found_items_db</code> contains 9 tables. All are defined in <code>items.sql</code>.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Table</th><th>Purpose</th><th>Key Columns</th></tr></thead>
+        <tbody>
+          <tr><td><code>users</code></td><td>Registered user accounts</td><td>id, name, email, password, is_banned</td></tr>
+          <tr><td><code>admin</code></td><td>Admin accounts (separate from users)</td><td>id, username, email, password</td></tr>
+          <tr><td><code>items</code></td><td>Found item listings</td><td>id, user_id, item_name, status (pending/approved/rejected), image, location</td></tr>
+          <tr><td><code>item_edit_requests</code></td><td>Pending edit requests from users</td><td>id, item_id, user_id, new_* fields, status</td></tr>
+          <tr><td><code>item_delete_requests</code></td><td>Pending deletion requests from users</td><td>id, item_id, user_id, reason, status</td></tr>
+          <tr><td><code>notifications</code></td><td>In-app alerts (dual-view: one row, independent read state for user and admin)</td><td>id, user_id, type, message, user_visible, admin_visible, user_viewed, admin_viewed</td></tr>
+          <tr><td><code>activity_log</code></td><td>Full audit trail of all actions</td><td>id, actor_type, actor_id, action, ip_address, created_at</td></tr>
+          <tr><td><code>password_resets</code></td><td>Legacy token-based reset table (superseded by OTP flow)</td><td>id, user_id, token, expires_at</td></tr>
+          <tr><td><code>otp_verifications</code></td><td>6-digit OTP codes for password reset (bcrypt-hashed, 10-min expiry, 5-attempt limit)</td><td>id, email, otp_hash, purpose, expires_at, attempts</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- CONFIG -->
+  <section class="section" id="config">
+    <h3><i class="fas fa-cog"></i> Configuration</h3>
+    <p>All settings live in <code>includes/config.php</code>. Key options:</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Setting</th><th>Default</th><th>Change For Production</th></tr></thead>
+        <tbody>
+          <tr><td><code>APP_DEBUG</code></td><td><code>true</code></td><td>Set to <code>false</code> — hides errors from users, logs to file instead</td></tr>
+          <tr><td><code>$host / $user / $pass / $db</code></td><td><code>localhost / root / "" / found_items_db</code></td><td>Use a dedicated DB user with a strong password</td></tr>
+          <tr><td><code>session secure</code></td><td><code>false</code></td><td>Set to <code>true</code> when using HTTPS</td></tr>
+          <tr><td><code>date_default_timezone_set</code></td><td><code>Asia/Colombo</code></td><td>Change to your server's timezone</td></tr>
+          <tr><td>Upload max size</td><td>5 MB</td><td>Adjust <code>$max_size</code> in <code>save_uploaded_image()</code></td></tr>
+          <tr><td><code>USE_SMTP</code> + <code>SMTP_USERNAME</code> etc.</td><td>PHPMailer + Gmail</td><td>See README for Gmail App Password setup (strongly recommended for reliable OTP emails)</td></tr>
+          <tr><td><code>MAIL_FROM</code> / <code>MAIL_FROM_NAME</code></td><td>fallback</td><td>Only used when USE_SMTP=false (old mail() method)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="alert alert-info">
+      <i class="fas fa-info-circle"></i>
+      <div><strong>OTP email (Forgot Password):</strong> The project now uses <strong>PHPMailer + Gmail SMTP</strong> (see <code>includes/config.php</code> around the SMTP_ defines and README_SETUP.md). 
+      When <code>APP_DEBUG=true</code> the plain OTP is shown on screen after submitting the forgot form (perfect for local testing). For real emails set your Gmail + App Password in config and it will send automatically and reliably.</div>
+    </div>
+    <div class="alert alert-warn">
+      <i class="fas fa-exclamation-triangle"></i>
+      <div><strong>Production checklist:</strong> Set <code>APP_DEBUG=false</code>, use HTTPS (set <code>secure=true</code> in session), change the DB root password, delete any one-time utility scripts after use, and set the admin email: <code>UPDATE admin SET email='you@example.com' WHERE username='admin'</code>.</div>
+    </div>
+  </section>
+
+  <!-- URLS -->
+  <section class="section" id="urls">
+    <h3><i class="fas fa-globe"></i> App URLs</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Page</th><th>URL</th><th>Access</th></tr></thead>
+        <tbody>
+          <tr><td>Homepage</td><td><code>http://localhost/found-items-app/</code></td><td><span class="pill pill-ok">Public</span></td></tr>
+          <tr><td>Browse Items</td><td><code>http://localhost/found-items-app/browse.php</code></td><td><span class="pill pill-ok">Public</span></td></tr>
+          <tr><td>Register</td><td><code>http://localhost/found-items-app/register.php</code></td><td><span class="pill pill-ok">Public</span></td></tr>
+          <tr><td>Login</td><td><code>http://localhost/found-items-app/login.php</code></td><td><span class="pill pill-ok">Public</span></td></tr>
+          <tr><td>Forgot Password</td><td><code>http://localhost/found-items-app/forgot_password.php</code></td><td><span class="pill pill-ok">Public</span></td></tr>
+          <tr><td>User Dashboard</td><td><code>http://localhost/found-items-app/dashboard.php</code></td><td><span class="pill pill-info">User login required</span></td></tr>
+          <tr><td>Add Item</td><td><code>http://localhost/found-items-app/add_item.php</code></td><td><span class="pill pill-info">User login required</span></td></tr>
+          <tr><td>My Items</td><td><code>http://localhost/found-items-app/my_items.php</code></td><td><span class="pill pill-info">User login required</span></td></tr>
+          <tr><td>Notifications</td><td><code>http://localhost/found-items-app/notifications.php</code></td><td><span class="pill pill-info">User login required</span></td></tr>
+          <tr><td>Admin Login</td><td><code>http://localhost/found-items-app/admin/admin_login.php</code></td><td><span class="pill pill-ok">Public</span></td></tr>
+          <tr><td>Admin Dashboard</td><td><code>http://localhost/found-items-app/admin/dashboard.php</code></td><td><span class="pill pill-danger">Admin only</span></td></tr>
+          <tr><td>Manage Items</td><td><code>http://localhost/found-items-app/admin/manage_items.php</code></td><td><span class="pill pill-danger">Admin only</span></td></tr>
+          <tr><td>Manage Requests</td><td><code>http://localhost/found-items-app/admin/manage_requests.php</code></td><td><span class="pill pill-danger">Admin only</span></td></tr>
+          <tr><td>Manage Users</td><td><code>http://localhost/found-items-app/admin/manage_users.php</code></td><td><span class="pill pill-danger">Admin only</span></td></tr>
+          <tr><td>Activity Log</td><td><code>http://localhost/found-items-app/admin/activity_log.php</code></td><td><span class="pill pill-danger">Admin only</span></td></tr>
+          <tr><td>Item Details</td><td><code>http://localhost/found-items-app/item_details.php?id=N</code></td><td><span class="pill pill-ok">Public</span></td></tr>
+          <tr><td>OTP Verification</td><td><code>http://localhost/found-items-app/verify_otp.php</code></td><td><span class="pill pill-ok">Public (session-gated)</span></td></tr>
+          <tr><td>Reset Password</td><td><code>http://localhost/found-items-app/reset_password.php</code></td><td><span class="pill pill-ok">Public (session-gated)</span></td></tr>
+          <tr><td>Admin Forgot Password</td><td><code>http://localhost/found-items-app/admin/forgot_password.php</code></td><td><span class="pill pill-ok">Public</span></td></tr>
+          <tr><td>Admin OTP Verification</td><td><code>http://localhost/found-items-app/admin/verify_otp.php</code></td><td><span class="pill pill-ok">Public (session-gated)</span></td></tr>
+          <tr><td>Admin Reset Password</td><td><code>http://localhost/found-items-app/admin/reset_password.php</code></td><td><span class="pill pill-ok">Public (session-gated)</span></td></tr>
+          <tr><td>Notification Count API</td><td><code>http://localhost/found-items-app/api/notif_count.php</code></td><td><span class="pill pill-info">Session-aware JSON API</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════ CREDENTIALS ═══════════ -->
+  <section class="section" id="credentials">
+    <div class="section-header">
+      <div class="section-icon icon-test"><i class="fas fa-key"></i></div>
+      <div><h2>Test Accounts</h2><p>Default credentials seeded during setup</p></div>
+    </div>
+    <div class="alert alert-warn">
+      <i class="fas fa-lock"></i>
+      <div>These are <strong>development credentials only</strong>. Change all passwords before deploying to a production server.</div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Role</th><th>Login ID</th><th>Password</th><th>Login Page</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="pill pill-danger">Admin</span></td>
+            <td><code>admin</code></td>
+            <td><code>Admin@1234</code></td>
+            <td><code>/admin/admin_login.php</code></td>
+          </tr>
+          <tr>
+            <td><span class="pill pill-info">User 1</span></td>
+            <td><code>user1@test.com</code></td>
+            <td><code>User@1234</code></td>
+            <td><code>/login.php</code></td>
+          </tr>
+          <tr>
+            <td><span class="pill pill-info">User 2</span></td>
+            <td><code>user2@test.com</code></td>
+            <td><code>User@1234</code></td>
+            <td><code>/login.php</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="alert alert-info">
+      <i class="fas fa-info-circle"></i>
+      <div>Admin and user accounts are in <strong>separate tables</strong> (<code>admin</code> vs <code>users</code>). Admin logs in with a <em>username</em> at <code>/admin/admin_login.php</code>; users log in with their <em>email address</em> at <code>/login.php</code>. Each has its own separate Forgot Password OTP flow.</div>
+    </div>
+  </section>
+
+  <!-- ═══════════ TESTING GUIDE ═══════════ -->
+  <section class="section" id="test-user">
+    <div class="section-header">
+      <div class="section-icon icon-test"><i class="fas fa-vial"></i></div>
+      <div><h2>Testing Guide</h2><p>Step-by-step scenarios to verify every feature</p></div>
+    </div>
+
+    <h3 id="test-user"><i class="fas fa-user"></i> User Feature Tests</h3>
+
+    <h4>Test 1 — Registration</h4>
+    <div class="steps">
+      <div class="step"><div class="step-num"></div><div class="step-body"><strong>Go to</strong> <code>/register.php</code></div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body"><strong>Fill in</strong> name, email, password (8+ chars). Watch the password strength meter update.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body"><strong>Submit.</strong> Expect: green success message + auto-redirect to <code>/login.php</code> after 2 seconds.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body"><strong>Negative test:</strong> Try registering the same email again. Expect: "Email already registered." error.</div></div>
+    </div>
+
+    <h4>Test 2 — Login &amp; Logout</h4>
+    <div class="steps">
+      <div class="step"><div class="step-num"></div><div class="step-body"><strong>Login</strong> with <code>user1@test.com</code> / <code>User@1234</code>. Expect: redirect to <code>/dashboard.php</code>.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body"><strong>Check dashboard</strong> shows stat cards (My Listings, Approved, Pending).</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body"><strong>Click Logout.</strong> Expect: redirect to <code>/login.php</code>. Try visiting <code>/dashboard.php</code> directly — should redirect back to login.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body"><strong>Negative test:</strong> Enter wrong password. Expect: "Invalid credentials" message (not a PHP error).</div></div>
+    </div>
+
+    <h4>Test 3 — Add Found Item</h4>
+    <div class="steps">
+      <div class="step"><div class="step-num"></div><div class="step-body"><strong>Login</strong> as User 1. Go to <code>/add_item.php</code>.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body"><strong>Fill in</strong> Item Name, Category, Description.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body"><strong>Upload a primary image</strong> (JPG/PNG, &lt;5MB). Preview should appear instantly.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body"><strong>Pin a location</strong> by clicking on the map, or use the search bar to find a location by name.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body"><strong>Set date found</strong> (today or earlier — future dates are blocked).</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body"><strong>Enter a 10-digit contact number.</strong></div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body"><strong>Submit.</strong> Expect: redirect to <code>/my_items.php</code>. New item shows status <span class="pill pill-warn">Pending</span>.</div></div>
+    </div>
+
+    <h4>Test 4 — Edit Item Request</h4>
+    <div class="steps">
+      <div class="step"><div class="step-num"></div><div class="step-body">Go to <code>/my_items.php</code>. Click <strong>Edit</strong> on a pending or approved item.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">Change the item name or description. Submit.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">Expect: flash message "Edit request submitted." Item card shows <strong>"Edit pending admin review"</strong> badge. Edit/Delete buttons are hidden until admin acts.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body"><strong>Negative test:</strong> Try clicking Edit again while a request is pending — should redirect back to My Items with "An edit request is already pending."</div></div>
+    </div>
+
+    <h4>Test 5 — Delete Request</h4>
+    <div class="steps">
+      <div class="step"><div class="step-num"></div><div class="step-body">On <code>/my_items.php</code>, click the <strong>Delete</strong> button on any item.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">A modal appears asking for an optional reason. Click Submit Request.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">Expect: "Deletion request submitted." The card shows "Deletion pending admin review." Edit/Delete buttons hidden.</div></div>
+    </div>
+
+    <h4>Test 6 — Browse &amp; Contact</h4>
+    <div class="steps">
+      <div class="step"><div class="step-num"></div><div class="step-body">Go to <code>/browse.php</code>. Only <span class="pill pill-ok">Approved</span> items appear.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">Search by name and filter by category. Results update immediately.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">Click <strong>View Contact Details</strong> on any item. A modal shows the finder's phone, name, and location.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">Click the map pin icon on an item that has GPS coordinates. A Leaflet map popup appears.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">Click <strong>View Details</strong> on any item. Expect: redirect to <code>item_details.php?id=N</code> with full info, image gallery, and a Leaflet map marker.</div></div>
+    </div>
+
+    <h4>Test 7 — Forgot Password (User OTP)</h4>
+    <div class="steps">
+      <div class="step"><div class="step-num"></div><div class="step-body">Go to <code>/forgot_password.php</code>. Enter the email of a registered user (e.g. <code>user1@test.com</code>). Submit.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">You are redirected to <code>/verify_otp.php</code>. If <code>APP_DEBUG=true</code>, the 6-digit OTP is shown on screen. Enter it in the six input boxes.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">Expect: each box auto-advances as you type. A countdown timer (10:00) shows remaining time. A "Resend OTP" link appears after 60 s.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">On successful OTP entry you are redirected to <code>/reset_password.php</code>. Enter and confirm a new password. Submit.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">Expect: redirect to <code>/login.php</code> with a success message. Log in with the new password to verify it works.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body"><strong>Negative test:</strong> Enter a wrong OTP digit. Expect: "Invalid OTP" error. After 5 failed attempts the OTP is deleted and you must request a new one.</div></div>
+    </div>
+
+    <h4>Test 8 — Item Details Page</h4>
+    <div class="steps">
+      <div class="step"><div class="step-num"></div><div class="step-body">On Browse, click <strong>View Details</strong> on an approved item that has GPS coordinates in its location.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">Expect: <code>item_details.php</code> loads with item name, category pill, status badge, finder info, date found, and a Contact button.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">Confirm the Leaflet map renders with a marker at the saved coordinates. Clicking the marker opens a popup with the location name.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">If the item has multiple photos, click each thumbnail and verify the main image switches correctly.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body"><strong>Negative test:</strong> Visit <code>item_details.php</code> without an ID or with a non-existent / pending item ID — expect redirect to <code>/browse.php</code>.</div></div>
+    </div>
+  </section>
+
+  <!-- ADMIN TESTS -->
+  <section class="section" id="test-admin">
+    <h3><i class="fas fa-shield-alt"></i> Admin Feature Tests</h3>
+
+    <h4>Test 9 — Approve / Reject an Item</h4>
+    <div class="steps">
+      <div class="step"><div class="step-num"></div><div class="step-body">Login to admin panel: <code>/admin/admin_login.php</code> with <code>admin</code> / <code>Admin@1234</code>.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">Go to <strong>Manage Items</strong>. Click the <strong>Pending</strong> filter tab.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">Click <strong>Approve</strong> on any pending item. A confirmation modal appears.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">Click OK. Expect: page reloads with flash "Item approved." The item card now shows <span class="pill pill-ok">Approved</span>.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">Login as the item owner. Check <code>/notifications.php</code> — should see "Your item has been approved and is now publicly visible."</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">Verify the approved item now appears on <code>/browse.php</code>.</div></div>
+    </div>
+
+    <div class="alert alert-ok">
+      <i class="fas fa-check-circle"></i>
+      <div>The item approval flow triggers <strong>three things simultaneously</strong>: updates the DB status, sends a user notification, and writes an audit log entry.</div>
+    </div>
+
+    <h4>Test 10 — Approve Edit Request</h4>
+    <div class="steps">
+      <div class="step"><div class="step-num"></div><div class="step-body">As a user, submit an edit request for an item (Test 4 above).</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">As admin, go to <strong>Manage Requests</strong>. The edit request appears at the top with before/after image previews.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">Click <strong>Approve</strong>. The original item is immediately updated with the new values, and the item status is reset to <span class="pill pill-ok">Approved</span>.</div></div>
+    </div>
+
+    <h4>Test 11 — Delete User</h4>
+    <div class="steps">
+      <div class="step"><div class="step-num"></div><div class="step-body">As admin, go to <strong>Manage Users</strong>.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">Click <strong>Delete</strong> on a user. Confirm the modal.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">Expect: user is deleted and all their items cascade-delete (FK <code>ON DELETE CASCADE</code>).</div></div>
+    </div>
+
+    <h4>Test 12 — Admin Forgot Password</h4>
+    <div class="steps">
+      <div class="step"><div class="step-num"></div><div class="step-body">Ensure the admin account has an email set via phpMyAdmin: <code>UPDATE admin SET email='admin@test.com' WHERE username='admin';</code></div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">Go to <code>/admin/forgot_password.php</code>. Enter username <code>admin</code> and the email set above. Submit.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">If <code>APP_DEBUG=true</code>, the OTP is displayed on the page. Click "Continue to OTP Verification".</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">Enter the OTP in <code>/admin/verify_otp.php</code>. On success you are redirected to <code>/admin/reset_password.php</code>.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">Set a new password. Expect redirect to admin login. Verify the new password works.</div></div>
+    </div>
+
+    <h4>Test 13 — Real-Time Notification Badge</h4>
+    <div class="steps">
+      <div class="step"><div class="step-num"></div><div class="step-body">Log in as a user. Note the current notification badge count on the bell icon in the navbar.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">In a second browser tab, log in as admin and approve or reject one of the user's pending items.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">Return to the user tab. Without refreshing the page, wait up to 30 seconds — the bell badge count should increment automatically.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">Check the browser tab title — it should show <code>(N) Lost &amp; Found</code> with the unread count prepended.</div></div>
+    </div>
+  </section>
+
+  <!-- EDGE CASES -->
+  <section class="section" id="test-edge">
+    <h3><i class="fas fa-exclamation-triangle"></i> Edge Case &amp; Security Tests</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Scenario</th><th>Expected Behaviour</th></tr></thead>
+        <tbody>
+          <tr><td>Access <code>/dashboard.php</code> without logging in</td><td>Redirect to <code>/login.php</code></td></tr>
+          <tr><td>Access <code>/admin/dashboard.php</code> as a regular user</td><td>Redirect to <code>/dashboard.php</code></td></tr>
+          <tr><td>Access <code>/admin/dashboard.php</code> without any login</td><td>Redirect to <code>/admin/admin_login.php</code></td></tr>
+          <tr><td>POST to <code>/admin/approve_item.php</code> without CSRF token</td><td>403 "Invalid or missing CSRF token"</td></tr>
+          <tr><td>Edit another user's item by guessing the ID in URL</td><td>Ownership check fails → redirect to My Items</td></tr>
+          <tr><td>Upload a PHP file as an item image</td><td>Rejected: MIME check + extension check + getimagesize() all fail</td></tr>
+          <tr><td>Upload an image &gt; 5 MB</td><td>Rejected with error message</td></tr>
+          <tr><td>Enter &lt;script&gt; in item name</td><td>Stored safely; displayed via htmlspecialchars — no XSS</td></tr>
+          <tr><td>Login 6+ times with wrong password within 5 minutes</td><td>Rate-limited: "Too many login attempts" — form disabled</td></tr>
+          <tr><td>Login with a banned account</td><td>"Your account has been suspended. Contact admin."</td></tr>
+          <tr><td>Set a future date in "Date Found" field</td><td>Blocked by <code>max="[today]"</code> on the date input</td></tr>
+          <tr><td>Submit a non-10-digit phone number</td><td>Rejected server-side and client-side with error message</td></tr>
+          <tr><td>Submit edit request when one is already pending</td><td>Redirect with "An edit request is already pending"</td></tr>
+          <tr><td>Access <code>/uploads/malicious.php</code></td><td>403 — <code>uploads/.htaccess</code> blocks PHP execution</td></tr>
+          <tr><td>Enter a wrong OTP digit (1–4 times)</td><td>Attempt counter increments; error shown; OTP remains valid until 5th failure or expiry</td></tr>
+          <tr><td>Enter wrong OTP 5 times</td><td>OTP row deleted from DB; "Too many failed attempts" error; user must request a new OTP</td></tr>
+          <tr><td>Submit OTP after 10-minute expiry</td><td>"OTP has expired" error; OTP row deleted; redirect to forgot-password page</td></tr>
+          <tr><td>Access <code>/verify_otp.php</code> without a valid forgot-password session</td><td>Redirect to <code>/forgot_password.php</code></td></tr>
+          <tr><td>Access <code>/reset_password.php</code> without completing OTP step</td><td>Redirect to <code>/forgot_password.php</code></td></tr>
+          <tr><td>Access <code>/item_details.php</code> with a pending or rejected item ID</td><td>Redirect to <code>/browse.php</code> — only approved items are publicly accessible</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- ═══════════ USER GUIDE ═══════════ -->
+  <section class="section" id="guide-register">
+    <div class="section-header">
+      <div class="section-icon icon-user"><i class="fas fa-user"></i></div>
+      <div><h2>User Guide</h2><p>How to use the app as a community member</p></div>
+    </div>
+
+    <h3 id="guide-register"><i class="fas fa-user-plus"></i> Register &amp; Login</h3>
+    <p>Go to <strong>Register</strong> from the homepage navbar. Enter your full name, email address, and a password (minimum 8 characters). The password strength meter will guide you to a strong password. After registering you will be redirected to the login page automatically.</p>
+    <p>To log in, enter the email address you registered with and your password. The same login page handles both user and admin logins — the system auto-detects which type of account is being used.</p>
+    <p>If you forget your password, click <strong>Forgot password?</strong> on the login page. Enter your registered email — a 6-digit OTP is generated instantly (valid for 10 minutes, 5 attempts max). On a local XAMPP install with <code>APP_DEBUG=true</code> the OTP is shown on screen; on a live server it is sent to your email address. Enter the code on the verification page, then set a new password.</p>
+  </section>
+
+  <section class="section" id="guide-add">
+    <h3><i class="fas fa-plus-circle"></i> Report a Found Item</h3>
+    <p>Click <strong>Add Item</strong> in the navigation bar. Fill in all required fields:</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Field</th><th>Required</th><th>Details</th></tr></thead>
+        <tbody>
+          <tr><td>Item Name</td><td><span class="pill pill-danger">Required</span></td><td>Be specific — "Black leather wallet" is better than "Wallet"</td></tr>
+          <tr><td>Category</td><td><span class="pill pill-ok">Optional</span></td><td>Choose from the dropdown (Electronics, Clothing, Accessories, etc.)</td></tr>
+          <tr><td>Description</td><td><span class="pill pill-danger">Required</span></td><td>Describe colour, brand, any unique marks. Up to 2000 characters.</td></tr>
+          <tr><td>Primary Photo</td><td><span class="pill pill-danger">Required</span></td><td>JPG, PNG, or GIF. Maximum 5 MB. Up to 2 additional optional photos.</td></tr>
+          <tr><td>Location</td><td><span class="pill pill-danger">Required</span></td><td>Click the map or search by place name to pin the exact location.</td></tr>
+          <tr><td>Date Found</td><td><span class="pill pill-danger">Required</span></td><td>The date you found the item. Cannot be a future date.</td></tr>
+          <tr><td>Contact Phone</td><td><span class="pill pill-danger">Required</span></td><td>10-digit phone number. Owners will use this to reach you.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="alert alert-info">
+      <i class="fas fa-clock"></i>
+      <div>After submitting, your item has <strong>Pending</strong> status and is <em>not yet visible</em> to the public. An admin will review and approve or reject it. You will receive a notification once a decision is made.</div>
+    </div>
+
+    <h4>Item Status Flow</h4>
+    <div class="flow">
+      <div class="flow-box">Submitted</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box warn">Pending</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box ok">Approved (public)</div>
+    </div>
+    <div class="flow">
+      <div class="flow-box warn">Pending</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box" style="border-color:#C62828;color:#C62828;background:#FFEBEE">Rejected (not visible)</div>
+    </div>
+  </section>
+
+  <section class="section" id="guide-browse">
+    <h3><i class="fas fa-search"></i> Browse Items</h3>
+    <p>Click <strong>Browse</strong> in the navbar to see all approved found items. You can:</p>
+    <ul>
+      <li><strong>Search by name</strong> — type in the search box and press Search.</li>
+      <li><strong>Filter by category</strong> — use the category dropdown. Changing the dropdown auto-submits the filter.</li>
+      <li><strong>Clear filters</strong> — click the "Clear filters" link to see all items again.</li>
+      <li><strong>View the map location</strong> — click the location text on any item with a GPS pin to open a popup map.</li>
+      <li><strong>View contact details</strong> — click "View Contact Details" to see the finder's name, phone number, and description in a modal. You can tap the phone number to call directly on mobile.</li>
+      <li><strong>Browse photos</strong> — items with multiple photos have thumbnail strips; click any thumbnail to switch the main image.</li>
+    </ul>
+    <p>Browse is accessible to <strong>guests</strong> (no login required). Browsing does not require an account.</p>
+  </section>
+
+  <section class="section" id="guide-myitems">
+    <h3><i class="fas fa-box"></i> Managing Your Items</h3>
+    <p>Go to <strong>My Items</strong> to see all items you have reported. Each card shows the current status badge and any pending requests.</p>
+
+    <h4>Editing an Item</h4>
+    <p>Click <strong>Edit</strong> on any item that has no pending requests. Make changes to the name, description, location, date, contact, or photos. Click <strong>Submit Edit Request</strong>. Your changes are <em>not applied immediately</em> — an admin reviews and approves the changes first. While the request is pending, the Edit and Delete buttons are hidden.</p>
+
+    <h4>Deleting an Item</h4>
+    <p>Click the <strong>Delete</strong> button (red trash icon) on any item. A modal asks for an optional reason. Submit the request. An admin reviews it and either approves (permanently deletes the item) or rejects (item stays active) the request.</p>
+
+    <div class="alert alert-warn">
+      <i class="fas fa-info-circle"></i>
+      <div>Direct deletion is not allowed — all deletions go through admin review. This prevents accidental permanent loss of data.</div>
+    </div>
+  </section>
+
+  <section class="section" id="guide-notifications">
+    <h3><i class="fas fa-bell"></i> Notifications</h3>
+    <p>The bell icon in the navbar shows a red badge with the count of unread notifications. Click it to go to the Notifications page.</p>
+    <p>The badge updates <strong>automatically every 30 seconds</strong> without a page refresh — a background polling script checks the server for new notifications and also updates the browser tab title to <code>(N) Lost &amp; Found</code> so you are alerted even when looking at another tab.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Notification Type</th><th>Triggered When</th></tr></thead>
+        <tbody>
+          <tr><td>Item Submitted</td><td>You report a new found item</td></tr>
+          <tr><td>Item Approved</td><td>Admin approves your item listing</td></tr>
+          <tr><td>Item Rejected</td><td>Admin rejects your item listing</td></tr>
+          <tr><td>Edit Approved</td><td>Admin approves your edit request</td></tr>
+          <tr><td>Edit Rejected</td><td>Admin rejects your edit request</td></tr>
+          <tr><td>Deletion Requested</td><td>You submit a delete request</td></tr>
+          <tr><td>Deletion Approved</td><td>Admin approves your deletion request</td></tr>
+          <tr><td>Deletion Rejected</td><td>Admin keeps your item active</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Click any notification to mark it as read. Click <strong>Mark all read</strong> to clear all at once.</p>
+  </section>
+
+  <section class="section" id="guide-otp">
+    <h3><i class="fas fa-key"></i> Forgot Password (OTP)</h3>
+    <p>If you forget your password, click <strong>Forgot password?</strong> on the login page, or visit <code>/forgot_password.php</code> directly.</p>
+    <div class="flow">
+      <div class="flow-box">Enter email</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box warn">6-digit OTP</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box ok">New password</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box ok">Login</div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Step</th><th>Page</th><th>Details</th></tr></thead>
+        <tbody>
+          <tr><td>1. Enter email</td><td><code>forgot_password.php</code></td><td>Must match a registered account. OTP is generated immediately.</td></tr>
+          <tr><td>2. Enter OTP</td><td><code>verify_otp.php</code></td><td>6-digit code; valid 10 minutes; 5 attempts max. On local XAMPP (<code>APP_DEBUG=true</code>) the code is shown on screen.</td></tr>
+          <tr><td>3. Set new password</td><td><code>reset_password.php</code></td><td>Enter and confirm new password (min 8 chars). Stored with bcrypt.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="alert alert-info">
+      <i class="fas fa-info-circle"></i>
+      <div>The OTP is sent to your <strong>email address</strong> — not a mobile number. If the OTP expires or you exceed 5 attempts, go back to the Forgot Password page and request a fresh code.</div>
+    </div>
+  </section>
+
+  <section class="section" id="guide-item-details">
+    <h3><i class="fas fa-expand-alt"></i> Item Details Page</h3>
+    <p>Click the <strong>View Details</strong> button on any item card in Browse to open the full item details page (<code>item_details.php?id=N</code>).</p>
+    <p>The page shows:</p>
+    <ul>
+      <li><strong>Full description</strong> — complete text without truncation</li>
+      <li><strong>Image gallery</strong> — primary image with thumbnail strip for additional photos; click any thumbnail to switch the main view</li>
+      <li><strong>Interactive map</strong> — Leaflet/OpenStreetMap map centred on the exact pin the finder placed; requires internet for map tiles</li>
+      <li><strong>Meta info</strong> — category, date found, date posted, finder name, and GPS coordinates</li>
+      <li><strong>Contact button</strong> — opens the same contact modal as Browse; shows finder's name, phone, and description</li>
+    </ul>
+    <p>The item details page is <strong>public</strong> — no login required. Only <span class="pill pill-ok">Approved</span> items are accessible; pending or rejected item IDs redirect to Browse.</p>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- ═══════════ ADMIN GUIDE ═══════════ -->
+  <section class="section" id="admin-login">
+    <div class="section-header">
+      <div class="section-icon icon-admin"><i class="fas fa-shield-alt"></i></div>
+      <div><h2>Admin Guide</h2><p>Managing the platform as an administrator</p></div>
+    </div>
+
+    <h3 id="admin-login"><i class="fas fa-sign-in-alt"></i> Admin Login</h3>
+    <p>Navigate to <code>/admin/admin_login.php</code> (not the regular login page). Enter your admin <strong>username</strong> (not email) and password. After login you land on the <strong>Admin Dashboard</strong>.</p>
+    <div class="alert alert-danger">
+      <i class="fas fa-exclamation-circle"></i>
+      <div>Admin and user sessions are completely separate. Logging out of admin does not affect user sessions and vice versa. Never share admin credentials.</div>
+    </div>
+    <p>The dashboard shows live counts of total items, pending, approved, rejected, and registered users. Alert banners appear when there are pending edit or delete requests awaiting review.</p>
+  </section>
+
+  <section class="section" id="admin-forgot">
+    <h3><i class="fas fa-key"></i> Admin Forgot Password</h3>
+    <p>If the admin password is lost, click <strong>Forgot Password</strong> on the admin login page, or visit <code>/admin/forgot_password.php</code> directly.</p>
+    <div class="alert alert-warn">
+      <i class="fas fa-exclamation-triangle"></i>
+      <div><strong>Prerequisite:</strong> The admin account must have an email address set in the database before this flow can be used. Run this once in phpMyAdmin:<br><code>UPDATE admin SET email='your@email.com' WHERE username='admin';</code></div>
+    </div>
+    <p>The flow mirrors the user OTP reset — enter admin username and email, verify the 6-digit OTP (shown on screen when <code>APP_DEBUG=true</code>), then set a new password. The admin OTP session uses separate session keys from the user flow so both can run simultaneously without conflict.</p>
+    <div class="flow">
+      <div class="flow-box">Username + Email</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box warn">6-digit OTP</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box ok">New password</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box ok">Admin login</div>
+    </div>
+  </section>
+
+  <section class="section" id="admin-items">
+    <h3><i class="fas fa-boxes"></i> Manage Items</h3>
+    <p>Go to <strong>Items</strong> in the admin navbar. You see all items in the system with filter tabs: All / Pending / Approved / Rejected.</p>
+
+    <h4>Approving or Rejecting a Pending Item</h4>
+    <div class="steps">
+      <div class="step"><div class="step-num"></div><div class="step-body">Click the <strong>Pending</strong> tab to filter pending items.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">Review the item details — name, description, finder, date, contact number, and photo.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">Click <strong>Approve</strong> to make the item publicly visible. Click <strong>Reject</strong> to decline it.</div></div>
+      <div class="step"><div class="step-num"></div><div class="step-body">Confirm in the modal that appears. The item owner is automatically notified.</div></div>
+    </div>
+
+    <h4>Deleting an Item Directly</h4>
+    <p>Each item card has a red trash button (visible regardless of status). Clicking it opens a confirmation modal. This is an <strong>immediate permanent deletion</strong> — no request flow, admin can delete any item directly.</p>
+
+    <div class="alert alert-info">
+      <i class="fas fa-filter"></i>
+      <div>The dashboard "Pending Items" quick-action card links to <code>manage_items.php?f=pending</code>, which automatically activates the Pending filter tab when the page loads.</div>
+    </div>
+  </section>
+
+  <section class="section" id="admin-requests">
+    <h3><i class="fas fa-tasks"></i> Edit &amp; Delete Requests</h3>
+    <p>Go to <strong>Requests</strong> in the admin navbar. This page is split into two sections:</p>
+
+    <h4>Edit Requests (top section)</h4>
+    <p>Each card shows the original and proposed item images side by side, with the proposed new name and description. The original item is unchanged until you approve.</p>
+    <ul>
+      <li><strong>Approve</strong> — applies all proposed changes to the original item and resets its status to Approved.</li>
+      <li><strong>Reject</strong> — dismisses the request; original item is unchanged.</li>
+    </ul>
+
+    <h4>Delete Requests (bottom section)</h4>
+    <p>Each card shows the item image, the requesting user's name, and their optional reason.</p>
+    <ul>
+      <li><strong>Approve Delete</strong> — permanently deletes the item from the database.</li>
+      <li><strong>Reject</strong> — dismisses the request; item stays active.</li>
+    </ul>
+    <p>In both cases the user receives a notification about the outcome.</p>
+  </section>
+
+  <section class="section" id="admin-users">
+    <h3><i class="fas fa-users"></i> Manage Users</h3>
+    <p>Go to <strong>Users</strong> to see a table of all registered users with their name, email, item count, join date, and account status (Active / Banned).</p>
+    <p>Use the <strong>search box</strong> at the top right to filter users by name or email in real-time (client-side, no page reload).</p>
+    <p>Click <strong>Delete</strong> to permanently remove a user and all their items (cascade delete via foreign key). This action cannot be undone.</p>
+    <div class="alert alert-warn">
+      <i class="fas fa-exclamation-triangle"></i>
+      <div>There is currently no Ban/Unban button in the UI. To ban a user, set <code>is_banned=1</code> in the <code>users</code> table directly via phpMyAdmin. Banned users see "Your account has been suspended" on login.</div>
+    </div>
+  </section>
+
+  <section class="section" id="admin-logs">
+    <h3><i class="fas fa-history"></i> Activity Log</h3>
+    <p>Go to <strong>Logs</strong> to see the last 200 actions in the system. Every significant action is recorded automatically:</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Action</th><th>Recorded When</th></tr></thead>
+        <tbody>
+          <tr><td><code>login</code></td><td>User or admin logs in successfully</td></tr>
+          <tr><td><code>register</code></td><td>New user creates an account</td></tr>
+          <tr><td><code>item_upload</code></td><td>User submits a found item</td></tr>
+          <tr><td><code>edit_request</code></td><td>User submits an edit request</td></tr>
+          <tr><td><code>delete_request</code></td><td>User submits a deletion request</td></tr>
+          <tr><td><code>approve_item</code></td><td>Admin approves an item</td></tr>
+          <tr><td><code>reject_item</code></td><td>Admin rejects an item</td></tr>
+          <tr><td><code>approve_edit</code></td><td>Admin approves an edit request</td></tr>
+          <tr><td><code>reject_edit</code></td><td>Admin rejects an edit request</td></tr>
+          <tr><td><code>approve_delete</code></td><td>Admin approves a deletion</td></tr>
+          <tr><td><code>reject_delete</code></td><td>Admin rejects a deletion request</td></tr>
+          <tr><td><code>delete_item</code></td><td>Admin directly deletes an item</td></tr>
+          <tr><td><code>delete_user</code></td><td>Admin deletes a user account</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Each log entry records: timestamp, actor (user or admin), their name, the action, the target item/user name, and the IP address of the request.</p>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- ═══════════ TROUBLESHOOTING ═══════════ -->
+  <section class="section" id="trouble">
+    <div class="section-header">
+      <div class="section-icon icon-trouble"><i class="fas fa-wrench"></i></div>
+      <div><h2>Troubleshooting</h2><p>Common issues and how to resolve them</p></div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Problem</th><th>Likely Cause</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Apache won't start — port 80 in use</td>
+            <td>Another program already uses port 80: IIS (Windows feature), Skype, or the "World Wide Web Publishing Service"</td>
+            <td>
+              <strong>Option A — Change Apache port:</strong> In XAMPP Control Panel click <em>Config → Apache (httpd.conf)</em>, change <code>Listen 80</code> to <code>Listen 8080</code>, then access the app at <code>http://localhost:8080/found-items-app/</code>.<br><br>
+              <strong>Option B — Free port 80:</strong> Open <em>Services</em> (press Win+R → type <code>services.msc</code>), find <strong>World Wide Web Publishing Service</strong> → right-click → Stop &amp; set Startup type to Disabled. For Skype: Tools → Options → Advanced → Connection → uncheck "Use port 80 and 443".
+            </td>
+          </tr>
+          <tr>
+            <td>MySQL won't start — port 3306 in use</td>
+            <td>Another MySQL or MariaDB instance is already running</td>
+            <td>Open <em>Services</em> (Win+R → <code>services.msc</code>), find any <strong>MySQL</strong> or <strong>MariaDB</strong> service → Stop it. Then restart MySQL from the XAMPP Control Panel.</td>
+          </tr>
+          <tr>
+            <td>White page or "Database connection failed"</td>
+            <td>MySQL not running, or wrong DB name/credentials</td>
+            <td>Check MySQL is green in the XAMPP Control Panel. Verify <code>$host/$user/$pass/$db</code> in <code>includes\config.php</code> matches your XAMPP setup (default: <code>localhost / root / "" / found_items_db</code>).</td>
+          </tr>
+          <tr>
+            <td>Image upload silently fails</td>
+            <td><code>uploads\</code> folder is read-only — Apache cannot write to it</td>
+            <td>Right-click <code>C:\xampp\htdocs\found-items-app\uploads</code> → Properties → Security → Edit → select <strong>Users</strong> → tick <strong>Write</strong> → OK. Do the same for the <code>logs</code> folder. Or run: <code>icacls "C:\xampp\htdocs\found-items-app\uploads" /grant Everyone:F /T</code></td>
+          </tr>
+          <tr>
+            <td>Windows Defender / Antivirus blocks the app or upload</td>
+            <td>Windows Defender SmartScreen or real-time protection flags PHP files or uploaded images</td>
+            <td>Add <code>C:\xampp\</code> as an exclusion in <em>Windows Security → Virus &amp; threat protection → Exclusions</em>. Do not disable Windows Defender entirely — just exclude the XAMPP folder.</td>
+          </tr>
+          <tr>
+            <td>XAMPP Control Panel says "Apache is already running"</td>
+            <td>A leftover Apache process from a previous unclean shutdown</td>
+            <td>Open Task Manager (Ctrl+Shift+Esc) → Details tab → find <code>httpd.exe</code> → End Task (both instances). Then start Apache again from XAMPP Control Panel.</td>
+          </tr>
+          <tr>
+            <td>phpMyAdmin shows "Access denied for user 'root'"</td>
+            <td>XAMPP MySQL root account has a password set but phpMyAdmin config doesn't know it</td>
+            <td>Open <code>C:\xampp\phpMyAdmin\config.inc.php</code>, find <code>$cfg['Servers'][$i]['password']</code> and set it to your MySQL root password. If you haven't set one, leave it as <code>''</code>.</td>
+          </tr>
+          <tr>
+            <td>SQL import fails with FK constraint error</td>
+            <td>Sample <code>items</code> data references <code>users</code> that don't exist yet</td>
+            <td>In phpMyAdmin SQL tab, add <code>SET FOREIGN_KEY_CHECKS=0;</code> at the top of the SQL before running it, and <code>SET FOREIGN_KEY_CHECKS=1;</code> at the bottom. Or use the command-line import with <code>--init-command="SET FOREIGN_KEY_CHECKS=0;"</code>.</td>
+          </tr>
+          <tr>
+            <td>Map not loading</td>
+            <td>No internet connection — Leaflet tiles and CDN scripts require online access</td>
+            <td>Connect to the internet. Leaflet (via unpkg CDN) and OpenStreetMap tile server both require network access.</td>
+          </tr>
+          <tr>
+            <td>Login redirects to wrong page or session lost after login</td>
+            <td>Old browser cookie from before a code change, or session not starting correctly</td>
+            <td>Open an <strong>InPrivate / Incognito</strong> window (Ctrl+Shift+N in Edge/Chrome) and try again. Or clear cookies: browser Settings → Privacy → Clear browsing data → Cookies → localhost only.</td>
+          </tr>
+          <tr>
+            <td>Pages load but CSS / images are missing (blank white page with text only)</td>
+            <td>Project placed in wrong folder, or folder named incorrectly</td>
+            <td>Confirm the project is at exactly <code>C:\xampp\htdocs\found-items-app\</code> — not inside a subfolder of htdocs. Open <code>http://localhost/found-items-app/index.php</code> directly to test.</td>
+          </tr>
+          <tr>
+            <td>OTP not received by email</td>
+            <td>Old <code>mail()</code> was unreliable. Now uses <strong>PHPMailer</strong> with Gmail SMTP by default.</td>
+            <td><strong>Setup:</strong> In <code>includes/config.php</code> set <code>USE_SMTP=true</code>, put your Gmail in <code>SMTP_USERNAME</code> and a 16-char Gmail <strong>App Password</strong> in <code>SMTP_PASSWORD</code>. See README_SETUP.md section 5 for step-by-step (enable 2FA → generate App Password). When <code>APP_DEBUG=true</code> OTP is also shown on screen.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>File &amp; Folder Locations (Windows)</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>What</th><th>Full Windows Path</th></tr></thead>
+        <tbody>
+          <tr><td>Project root (web)</td><td><code>C:\xampp\htdocs\found-items-app\</code></td></tr>
+          <tr><td>Uploads folder</td><td><code>C:\xampp\htdocs\found-items-app\uploads\</code></td></tr>
+          <tr><td>Error log</td><td><code>C:\xampp\htdocs\found-items-app\logs\error.log</code></td></tr>
+          <tr><td>App config</td><td><code>C:\xampp\htdocs\found-items-app\includes\config.php</code></td></tr>
+          <tr><td>Database schema</td><td><code>C:\xampp\htdocs\found-items-app\items.sql</code></td></tr>
+          <tr><td>phpMyAdmin</td><td><code>http://localhost/phpmyadmin</code></td></tr>
+          <tr><td>PHP config (php.ini)</td><td><code>C:\xampp\php\php.ini</code></td></tr>
+          <tr><td>Apache config</td><td><code>C:\xampp\apache\conf\httpd.conf</code></td></tr>
+          <tr><td>MySQL CLI</td><td><code>C:\xampp\mysql\bin\mysql.exe</code></td></tr>
+          <tr><td>XAMPP Apache error log</td><td><code>C:\xampp\apache\logs\error.log</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Project Structure</h3>
+    <pre>C:\xampp\htdocs\found-items-app\
+├── includes\
+│   ├── config.php          <span class="c">-- DB, session, CSRF helpers, upload helper, OTP + email helpers</span>
+│   ├── auth.php            <span class="c">-- User auth guard</span>
+│   ├── admin_auth.php      <span class="c">-- Admin auth guard</span>
+│   ├── notifications.php   <span class="c">-- Dual-view notification helpers (independent user/admin read state)</span>
+│   ├── audit.php           <span class="c">-- Audit log helper</span>
+│   ├── head_user.php       <span class="c">-- &lt;head&gt; for user pages (links realtime.js)</span>
+│   └── head_admin.php      <span class="c">-- &lt;head&gt; for admin pages (links realtime.js)</span>
+├── admin\
+│   ├── admin_login.php     <span class="c">-- Admin login form</span>
+│   ├── forgot_password.php <span class="c">-- Admin OTP reset step 1: enter username + email</span>
+│   ├── verify_otp.php      <span class="c">-- Admin OTP reset step 2: verify 6-digit code</span>
+│   ├── reset_password.php  <span class="c">-- Admin OTP reset step 3: set new password</span>
+│   ├── dashboard.php       <span class="c">-- Admin overview stats</span>
+│   ├── manage_items.php    <span class="c">-- Approve/reject/delete items</span>
+│   ├── manage_requests.php <span class="c">-- Edit &amp; delete request review</span>
+│   ├── manage_users.php    <span class="c">-- User management</span>
+│   ├── activity_log.php    <span class="c">-- Audit trail viewer</span>
+│   └── [action files]      <span class="c">-- approve_item, reject_item, etc.</span>
+├── api\
+│   └── notif_count.php     <span class="c">-- JSON endpoint: returns unread notification count for current session</span>
+├── js\
+│   ├── app.js              <span class="c">-- Shared: alerts, modal backdrop, image switcher</span>
+│   ├── admin.js            <span class="c">-- Admin modal, filter tabs, user search</span>
+│   ├── map.js              <span class="c">-- Leaflet map init, search, popup</span>
+│   ├── realtime.js         <span class="c">-- Polls api/notif_count.php every 30 s; updates badge + page title</span>
+│   ├── validation.js       <span class="c">-- Form validation, image preview, password strength</span>
+│   ├── user.js             <span class="c">-- Delete request modal</span>
+│   └── notifications.js    <span class="c">-- Contact modal, escHtml helper</span>
+├── css\                    <span class="c">-- Modular stylesheets (variables, navbar, forms…)</span>
+├── uploads\                <span class="c">-- User-uploaded images  ← needs Write permission</span>
+├── logs\                   <span class="c">-- PHP error log         ← needs Write permission</span>
+├── item_details.php        <span class="c">-- Public item detail page: Leaflet map + image gallery + contact modal</span>
+├── forgot_password.php     <span class="c">-- User OTP reset step 1: enter email</span>
+├── verify_otp.php          <span class="c">-- User OTP reset step 2: verify 6-digit code (10-min expiry)</span>
+├── reset_password.php      <span class="c">-- User OTP reset step 3: set new password</span>
+├── items.sql               <span class="c">-- Full DB schema (9 tables) + sample data</span>
+└── docs.html               <span class="c">-- This documentation</span></pre>
+  </section>
+
+</main>
+
+<script>
+// Sidebar scroll-spy
+(function () {
+  var links = document.querySelectorAll('.sidebar a');
+  var sections = [];
+  links.forEach(function (a) {
+    var id = a.getAttribute('href').replace('#', '');
+    var el = document.getElementById(id);
+    if (el) sections.push({ el: el, a: a });
+  });
+
+  function onScroll() {
+    var scrollY = window.scrollY + 80;
+    var active = null;
+    sections.forEach(function (s) {
+      if (s.el.offsetTop <= scrollY) active = s;
+    });
+    links.forEach(function (a) { a.classList.remove('active'); });
+    if (active) active.a.classList.add('active');
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+</script>
+</body>
+</html>
